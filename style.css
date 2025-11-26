@@ -1,90 +1,190 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekapan Saldo</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <meta name="theme-color" content="#0f5132">
-</head>
-<body>
-    <div class="mobile-container">
-        <div class="header">
-            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
-            <h2>Rekapan Saldo</h2>
-        </div>
+/* --- Global Style Modern Full Screen (Revisi) --- */
+:root {
+    --primary-green: #0f5132; /* Hijau Tua Elegan */
+    --light-green: #f0fdf4;   /* Latar Hijau Sangat Muda */
+    --gold: #d4af37;          /* Emas */
+    --gold-hover: #b5952f;
+    --text-dark: #333;
+    --white: #ffffff;
+}
 
-        <div style="padding: 20px;">
-            <div class="card" style="background: linear-gradient(to right, #0d47a1, #1976d2); color: white; border:none;">
-                <h3><i class="fas fa-hand-holding-usd"></i> Total Uang Dipinjam</h3>
-                <h1 id="totalPinjaman">Rp 0</h1>
-                <p>Uang pokok yang beredar di nasabah</p>
-            </div>
+/* Reset Body agar Full Screen */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden; /* Mencegah geser ke samping */
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--white); /* Latar putih agar menyatu */
+    color: var(--text-dark);
+}
 
-            <div class="card" style="background: linear-gradient(to right, #1b5e20, #2e7d32); color: white; border:none;">
-                <h3><i class="fas fa-check-circle"></i> Estimasi Pendapatan</h3>
-                <h1 id="totalPiutang">Rp 0</h1>
-                <p>Total Hutang (Pokok + Jasa) yang harus kembali</p>
-            </div>
+/* Container UTAMA - Diubah jadi Full Width (100%) */
+.mobile-container {
+    width: 100%;
+    max-width: 100%;       /* MENGHAPUS BATASAN 480PX */
+    margin: 0;             /* Menghapus posisi tengah (auto) */
+    background: var(--white);
+    min-height: 100vh;     /* Minimal setinggi layar HP */
+    box-shadow: none;      /* Menghapus bayangan kotak */
+    position: relative;
+    padding-bottom: 80px;  /* Ruang untuk footer menu */
+    box-sizing: border-box;
+}
 
-             <div class="card" style="background: linear-gradient(to right, #e65100, #f57c00); color: white; border:none;">
-                <h3><i class="fas fa-exclamation-circle"></i> Sisa Tagihan</h3>
-                <h1 id="sisaTagihan">Rp 0</h1>
-                <p>Uang yang belum dibayar nasabah</p>
-            </div>
+/* Header */
+.header {
+    background: linear-gradient(135deg, var(--primary-green), #146c43);
+    color: var(--gold);
+    padding: 15px 20px;    /* Tambah padding kiri kanan */
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
 
-            <div class="card" style="background: linear-gradient(to right, #bf360c, #d84315); color: white; border:none;">
-                <h3><i class="fas fa-piggy-bank"></i> Dana Tabungan</h3>
-                <h1 id="totalTabungan">Rp 0</h1>
-                <p>Uang tabungan nasabah terkumpul</p>
-            </div>
-            
-            <button class="btn-gold" onclick="location.reload()">Refresh Data</button>
-        </div>
-        
-        <div class="footer-nav">
-           <a href="index.html" class="nav-item"><i class="fas fa-home"></i>Home</a>
-           <a href="saldo.html" class="nav-item active"><i class="fas fa-chart-line"></i>Saldo</a>
-        </div>
-    </div>
+.header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    flex-grow: 1;
+    text-align: center;
+    font-weight: 600;
+}
 
-    <script type="module">
-        import { db, collection, getDocs } from './config.js';
+.back-btn {
+    color: var(--white);
+    font-size: 1.2rem;
+    text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
 
-        async function hitungSaldo() {
-            Swal.fire({title: 'Menghitung...', didOpen: () => Swal.showLoading()});
-            
-            let tPinjaman = 0;
-            let tPiutang = 0;
-            let tSisa = 0;
-            let tTabungan = 0;
+/* Dashboard Grid - Menu Utama */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 Kolom */
+    gap: 15px;
+    padding: 20px;
+}
 
-            // Hitung data Pinjaman
-            const snapPinjam = await getDocs(collection(db, "pinjaman"));
-            snapPinjam.forEach(d => {
-                const data = d.data();
-                tPinjaman += Number(data.pokok) || 0;
-                tPiutang += Number(data.totalHutang) || 0;
-                tSisa += Number(data.sisaHutang) || 0;
-            });
+.menu-item {
+    background: var(--white);
+    border: 1px solid var(--gold);
+    border-radius: 15px;
+    padding: 25px 15px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--primary-green);
+    transition: 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
 
-            // Hitung data Tabungan
-            const snapTab = await getDocs(collection(db, "tabungan"));
-            snapTab.forEach(d => {
-                tTabungan += Number(d.data().nominal) || 0;
-            });
+.menu-item:active {
+    transform: scale(0.95);
+    background: var(--gold);
+    color: var(--white);
+}
 
-            document.getElementById('totalPinjaman').innerText = 'Rp ' + tPinjaman.toLocaleString();
-            document.getElementById('totalPiutang').innerText = 'Rp ' + tPiutang.toLocaleString();
-            document.getElementById('sisaTagihan').innerText = 'Rp ' + tSisa.toLocaleString();
-            document.getElementById('totalTabungan').innerText = 'Rp ' + tTabungan.toLocaleString();
+.menu-item i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: var(--gold);
+}
+.menu-item:active i { color: var(--white); }
 
-            Swal.close();
-        }
+/* Forms - Diberi jarak kiri kanan agar tidak nempel layar */
+.form-group { 
+    margin-bottom: 15px; 
+    padding: 0 20px; /* Padding kiri kanan penting untuk Full Width */
+}
 
-        hitungSaldo();
-    </script>
-</body>
-</html>
+label { 
+    display: block; 
+    font-weight: 500; 
+    margin-bottom: 5px; 
+    color: var(--primary-green); 
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    background-color: #fcfcfc;
+    border-radius: 8px;
+    box-sizing: border-box; /* Agar input tidak melebar keluar layar */
+    font-size: 14px;
+}
+input:focus { border-color: var(--gold); outline: none; background-color: #fff; }
+
+/* Buttons */
+.btn-gold {
+    background: linear-gradient(to right, var(--gold), #eac155);
+    color: var(--primary-green);
+    border: none;
+    padding: 14px;
+    width: 100%;
+    border-radius: 25px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+}
+.btn-danger { background: #dc3545; color: white; margin-top: 10px; border-radius: 8px; padding: 10px; cursor: pointer; border: none; }
+.btn-wa { background: #25D366; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.8rem; }
+
+/* Cards (Data Display) */
+.card {
+    background: var(--white);
+    border-left: 5px solid var(--gold);
+    margin: 15px 20px; /* Margin kiri kanan agar kartu rapi di tengah */
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #eee;
+    position: relative;
+}
+.card h3 { margin: 0 0 5px 0; font-size: 1.1rem; color: var(--primary-green); }
+.card p { margin: 3px 0; font-size: 0.9rem; color: #555; }
+.status-badge { position: absolute; top: 15px; right: 15px; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; color: white; }
+.lunas { background: var(--primary-green); }
+.belum { background: #dc3545; }
+
+/* Footer Navigasi Bawah */
+.footer-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0; /* Memastikan lebar penuh dari kiri ke kanan */
+    width: 100%;
+    background: var(--white);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-top: 1px solid #eee; /* Ganti border emas jadi abu tipis biar modern */
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    z-index: 200;
+}
+
+.nav-item { 
+    text-align: center; 
+    color: #999; 
+    text-decoration: none; 
+    font-size: 0.75rem; /* Font agak kecil biar rapi */
+    flex: 1; /* Bagi rata lebar menu */
+}
+
+.nav-item.active { color: var(--primary-green); font-weight: 600; }
+.nav-item i { display: block; font-size: 1.3rem; margin-bottom: 3px; }
+
+/* Utility */
+.text-center { text-align: center; }
+.logo-login { width: 100px; margin-bottom: 20px; }
+    
